@@ -13,7 +13,7 @@ import UserProfile from "./components/UserProfile";
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "./MainLayout.jsx";
-
+import CreateChatRoom from "./components/CreateChatRoom";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 function App() {
@@ -233,6 +233,22 @@ function App() {
                 />
               </div>
             )}
+          </MainLayout>
+        }
+      />
+
+      <Route
+        path="/chatrooms/create"
+        element={
+          <MainLayout
+            token={token}
+            user={user}
+            setUser={setUser}
+            setToken={setToken}
+            chatrooms={chatrooms}
+            setSelectChatroom={setSelectChatroom}
+          >
+            <CreateChatRoom token={token} refreshChatrooms={getChatroom} />
           </MainLayout>
         }
       />

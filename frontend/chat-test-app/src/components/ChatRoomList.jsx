@@ -46,6 +46,18 @@ const ChatRoomList = ({ chatrooms, setSelectChatroom, token }) => {
               </li>
             );
           })}
+        <li className="nav-item mt-2">
+          <a
+            href="#"
+            className="nav-link text-primary fw-bold"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/chatrooms/create");
+            }}
+          >
+            + Create Chat Room
+          </a>
+        </li>
       </ul>
     </div>
   );
