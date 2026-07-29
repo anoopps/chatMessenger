@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/api";
 
@@ -11,6 +11,31 @@ const CreateChatRoom = ({ token, refreshChatrooms }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [memberIds, setMemberIds] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setLoadingUsers(true);
+      try {
+        const response = await apiFetch(
+          `${API_BASE_URL}/user/all`,
+          "GET",
+          token,
+          "fetch users"
+        );
+        if (response.data) {
+          setUsers(response.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch users:", err);
+      } finally {
+        setLoadingUsers(false);
+      }
+    };
+    fetchUsers();
+  }, [token]);
   const [validationError, setValidationError] = useState("");
 
   const handleNameChange = (e) => {
@@ -20,6 +45,17 @@ const CreateChatRoom = ({ token, refreshChatrooms }) => {
 
   const handleIsGroupChange = (e) => {
     setIsGroup(e.target.value === "true");
+  };
+
+  const handleMemberIdsChange = (e) => {
+    const options = e.target.options;
+    const selectedIds = [];
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].selected) {
+        selectedIds.push(parseInt(options[i].value, 10));
+      }
+    }
+    setMemberIds(selectedIds);
   };
 
   const validate = () => {
@@ -59,14 +95,15 @@ const CreateChatRoom = ({ token, refreshChatrooms }) => {
         "create chatroom",
         {
           name: trimmedName,
-          is_group: isGroup,
+          isGroup: isGroup,
+          memberId: memberIds,
         }
       );
-
       // Successfully created
       setSuccess(true);
       setName("");
       setIsGroup(false);
+      setMemberIds([]);
       if (refreshChatrooms) {
         refreshChatrooms();
       }
@@ -86,13 +123,13 @@ const CreateChatRoom = ({ token, refreshChatrooms }) => {
     <div className="container mt-4">
       <div className="col-md-6">
         <h2>Create New Chat Room</h2>
-        
+
         {success && (
           <div className="alert alert-success" role="alert">
             ✓ Chat room created successfully.
           </div>
         )}
-        
+
         {error && (
           <div className="alert alert-danger" role="alert">
             {error}
@@ -153,6 +190,31 @@ const CreateChatRoom = ({ token, refreshChatrooms }) => {
                 No
               </label>
             </div>
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="memberIds" className="form-label">
+              Select Members (Hold Ctrl/Cmd to select multiple)
+            </label>
+            {loadingUsers ? (
+              <div className="text-muted small">Loading users...</div>
+            ) : (
+              <select
+                multiple
+                className="form-select"
+                id="memberIds"
+                value={memberIds}
+                onChange={handleMemberIdsChange}
+                disabled={loading}
+                size={5}
+              >
+                {users.map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.name} ({user.email})
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="d-flex gap-2 mt-4">

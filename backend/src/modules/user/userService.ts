@@ -18,3 +18,7 @@ export const updateUser = async (id: number, userData: userData) => {
     }
     return userRepository.updateUser(id, userData);
 }
+
+export const getAllUsers = async () => {
+    return userRepository.getAllUsers();
+}

@@ -31,3 +31,8 @@ export const updateUser = async (id: number, userData: any) => {
         return false;
     }
 }
+
+export const getAllUsers = async (): Promise<userData[]> => {
+    const [rows]: any = await db.query("SELECT id, name, email FROM users WHERE is_active = 1");
+    return rows as userData[];
+}
