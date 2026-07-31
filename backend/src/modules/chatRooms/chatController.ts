@@ -34,6 +34,7 @@ export const createChatRoom = async (req: Request, res: Response) => {
         };
 
         const result = await chatService.createChatRoom(dataObj);
+        console.log(result);
         res.status(201).json({
             success: true,
             message: "Chatroom Successfully Created",

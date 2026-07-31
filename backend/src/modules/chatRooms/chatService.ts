@@ -42,6 +42,10 @@ export const createChatRoom = async (chatRoomObj: any) => {
         // 1. Initialize and ensure the current user is always included
         if (!chatRoomObj.isGroup) {
             // Validation for 1-on-1 chats
+            if (chatRoomObj.memberIds.length !== 1) {
+                throw new Error("1-on-1 chats must have exactly one other member.");
+            }
+
             const targetMemberId = chatRoomObj.memberIds[0];
 
             // Check if memberId exists AND isn't the current user
